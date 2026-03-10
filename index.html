@@ -471,10 +471,9 @@
   <div class="panel active" id="panel-tickets">
 
     <div class="filters">
-      <button class="filter-btn active" onclick="filterTickets('all', this)">All <span class="filter-count">6</span></button>
+      <button class="filter-btn active" onclick="filterTickets('all', this)">All <span class="filter-count">5</span></button>
       <button class="filter-btn" onclick="filterTickets('open', this)">Open <span class="filter-count">3</span></button>
       <button class="filter-btn" onclick="filterTickets('pending', this)">Pending <span class="filter-count">2</span></button>
-      <button class="filter-btn" onclick="filterTickets('solved', this)">Solved <span class="filter-count">1</span></button>
     </div>
 
     <div class="ticket-list" id="ticket-list">
@@ -585,26 +584,7 @@
         </div>
       </div>
 
-      <!-- Ticket 6 -->
-      <div class="ticket-card" data-status="solved" onclick="toggleTicket(this)">
-        <div class="ticket-top">
-          <div>
-            <div class="ticket-id">#ZD-82904</div>
-            <div class="ticket-subject">Training Module — SOP Acknowledgement Completion Not Recorded</div>
-            <div class="ticket-meta">
-              <span class="badge badge-solved">Solved</span>
-              <span class="ticket-date">Feb 18, 2026</span>
-            </div>
-          </div>
-          <div class="priority-dot dot-low"></div>
-        </div>
-        <div class="ticket-detail">
-          <div class="detail-row"><span class="detail-label">Assignee:</span> Jamie Flores — Support</div>
-          <div class="detail-row"><span class="detail-label">Product:</span> TrainingTrack LMS</div>
-          <div class="detail-row"><span class="detail-label">Description:</span> SOP completion acknowledgements for 34 staff members were not being recorded in the LMS after a database migration. Resolved by re-running the completion sync script and validating records against backup.</div>
-          <div class="detail-row"><span class="detail-label">Resolution:</span> Patch applied Feb 18. All records verified.</div>
-        </div>
-      </div>
+
 
     </div>
   </div>
