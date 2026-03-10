@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Support · Case Management</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #004B8D;
+    --navy-dark: #003668;
+    --navy-light: #E6F0F7;
+    --slate: #58595B;
+    --black: #000000;
+    --white: #FFFFFF;
+    --border: #d0dde8;
+    --tag-green: #d1fae5;
+    --tag-green-text: #065f46;
+    --tag-yellow: #fef3c7;
+    --tag-yellow-text: #92400e;
+    --tag-red: #fee2e2;
+    --tag-red-text: #991b1b;
+    --tag-blue: #dbeafe;
+    --tag-blue-text: #1e40af;
+    --radius: 8px;
+    --shadow: 0 4px 24px rgba(0,75,141,0.08);
+  }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: #f0f4f8;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .widget {
+    background: var(--white);
+    border-radius: 14px;
+    box-shadow: 0 8px 48px rgba(0,75,141,0.14);
+    width: 100%;
+    max-width: 780px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    animation: rise 0.5s cubic-bezier(0.22,1,0.36,1) both;
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Header ── */
+  .widget-header {
+    background: var(--navy);
+    padding: 20px 24px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .zd-logo {
+    width: 34px; height: 34px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .zd-logo svg { width: 20px; height: 20px; }
+
+  .header-title {
+    color: var(--white);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  .header-sub {
+    color: rgba(255,255,255,0.6);
+    font-size: 11.5px;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+
+  .header-badge {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: var(--white);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    white-space: nowrap;
+  }
+
+  /* ── Tabs ── */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: var(--white);
+    padding: 0 24px;
+  }
+
+  .tab {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--slate);
+    padding: 13px 16px 11px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+    white-space: nowrap;
+  }
+
+  .tab:hover { color: var(--navy); }
+
+  .tab.active {
+    color: var(--navy);
+    border-bottom-color: var(--navy);
+  }
+
+  /* ── Panel ── */
+  .panel {
+    display: none;
+    padding: 20px 24px 24px;
+    flex-direction: column;
+    gap: 12px;
+    animation: fadeIn 0.25s ease;
+  }
+
+  .panel.active { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  /* ── Filters row ── */
+  .filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filter-btn {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 13px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--white);
+    color: var(--slate);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: var(--white);
+  }
+
+  .filter-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--navy-light);
+    color: var(--navy);
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 0 6px;
+    min-width: 18px;
+    height: 18px;
+    margin-left: 4px;
+  }
+
+  .filter-btn.active .filter-count {
+    background: rgba(255,255,255,0.25);
+    color: var(--white);
+  }
+
+  /* ── Ticket list ── */
+  .ticket-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ticket-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+    background: var(--white);
+    position: relative;
+  }
+
+  .ticket-card:hover {
+    border-color: var(--navy);
+    box-shadow: 0 2px 12px rgba(0,75,141,0.1);
+    transform: translateY(-1px);
+  }
+
+  .ticket-card.expanded {
+    border-color: var(--navy);
+    background: var(--navy-light);
+  }
+
+  .ticket-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .ticket-id {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--slate);
+    margin-bottom: 3px;
+  }
+
+  .ticket-subject {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--black);
+    line-height: 1.35;
+  }
+
+  .ticket-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 9px;
+    border-radius: 4px;
+  }
+
+  .badge-open    { background: var(--tag-yellow); color: var(--tag-yellow-text); }
+  .badge-solved  { background: var(--tag-green);  color: var(--tag-green-text); }
+  .badge-urgent  { background: var(--tag-red);    color: var(--tag-red-text); }
+  .badge-pending { background: var(--tag-blue);   color: var(--tag-blue-text); }
+
+  .priority-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 5px;
+  }
+  .dot-high   { background: #ef4444; }
+  .dot-medium { background: #f59e0b; }
+  .dot-low    { background: #10b981; }
+
+  .ticket-date {
+    font-size: 11px;
+    color: var(--slate);
+    white-space: nowrap;
+  }
+
+  /* ── Expanded detail ── */
+  .ticket-detail {
+    display: none;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--slate);
+    line-height: 1.6;
+  }
+
+  .ticket-card.expanded .ticket-detail { display: block; }
+
+  .detail-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  .detail-label {
+    font-weight: 600;
+    color: var(--navy);
+    min-width: 80px;
+    font-size: 12px;
+  }
+
+  /* ── Submit form ── */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  @media (max-width: 520px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .tabs { overflow-x: auto; }
+    .widget-header { flex-wrap: wrap; }
+  }
+
+  .form-col-full { grid-column: 1 / -1; }
+
+  .field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 5px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  .field-input, .field-select, .field-textarea {
+    width: 100%;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    color: var(--black);
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 9px 12px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+
+  .field-input:focus, .field-select:focus, .field-textarea:focus {
+    border-color: var(--navy);
+    box-shadow: 0 0 0 3px rgba(0,75,141,0.1);
+  }
+
+  .field-textarea { resize: vertical; min-height: 96px; }
+
+  .field-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2358595B' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+
+  .submit-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .submit-note {
+    font-size: 11.5px;
+    color: var(--slate);
+  }
+
+  .btn-submit {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--white);
+    background: var(--navy);
+    border: none;
+    border-radius: var(--radius);
+    padding: 10px 24px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-submit:hover { background: var(--navy-dark); }
+  .btn-submit:active { transform: scale(0.98); }
+
+  /* ── Success banner ── */
+  .success-banner {
+    display: none;
+    background: var(--tag-green);
+    color: var(--tag-green-text);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    align-items: center;
+    gap: 8px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .success-banner.show { display: flex; }
+
+  /* ── Footer ── */
+  .widget-footer {
+    background: var(--navy-light);
+    border-top: 1px solid var(--border);
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .footer-text {
+    font-size: 11px;
+    color: var(--slate);
+  }
+
+  .footer-link {
+    font-size: 11px;
+    color: var(--navy);
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .footer-link:hover { text-decoration: underline; }
+
+  .online-dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: #10b981;
+    border-radius: 50%;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+
+<div class="widget">
+
+  <!-- Header -->
+  <div class="widget-header">
+    <div class="header-left">
+      <div class="zd-logo">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 4C9.373 4 4 9.373 4 16s5.373 12 12 12 12-5.373 12-12S22.627 4 16 4z" fill="rgba(255,255,255,0.3)"/>
+          <path d="M11 12h10l-10 8h10" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="header-title">MedTech Support Portal</div>
+        <div class="header-sub">Zendesk · Case Management</div>
+      </div>
+    </div>
+    <div class="header-badge"><span class="online-dot"></span>Connected</div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('tickets', this)">My Tickets</button>
+    <button class="tab" onclick="switchTab('submit', this)">Submit a Case</button>
+    <button class="tab" onclick="switchTab('kb', this)">Quick Links</button>
+  </div>
+
+  <!-- ── PANEL: Tickets ── -->
+  <div class="panel active" id="panel-tickets">
+
+    <div class="filters">
+      <button class="filter-btn active" onclick="filterTickets('all', this)">All <span class="filter-count">6</span></button>
+      <button class="filter-btn" onclick="filterTickets('open', this)">Open <span class="filter-count">3</span></button>
+      <button class="filter-btn" onclick="filterTickets('pending', this)">Pending <span class="filter-count">2</span></button>
+      <button class="filter-btn" onclick="filterTickets('solved', this)">Solved <span class="filter-count">1</span></button>
+    </div>
+
+    <div class="ticket-list" id="ticket-list">
+
+      <!-- Ticket 1 -->
+      <div class="ticket-card" data-status="open" onclick="toggleTicket(this)">
+        <div class="ticket-top">
+          <div>
+            <div class="ticket-id">#ZD-84201</div>
+            <div class="ticket-subject">QMS Integration — Batch Record Sync Failing After Latest Update</div>
+            <div class="ticket-meta">
+              <span class="badge badge-open">Open</span>
+              <span class="badge badge-urgent">Urgent</span>
+              <span class="ticket-date">Mar 9, 2026</span>
+            </div>
+          </div>
+          <div class="priority-dot dot-high"></div>
+        </div>
+        <div class="ticket-detail">
+          <div class="detail-row"><span class="detail-label">Assignee:</span> Sarah Chen — Tier 2 Support</div>
+          <div class="detail-row"><span class="detail-label">Product:</span> QMS Connect v4.3</div>
+          <div class="detail-row"><span class="detail-label">Description:</span> Since the 4.3.1 patch, automated batch record sync to our ERP (SAP S/4HANA) is throwing a 503 timeout. Affects roughly 200 batch records daily. Production line is at risk of delay if unresolved.</div>
+          <div class="detail-row"><span class="detail-label">Next Step:</span> Engineering escalation scheduled for Mar 10 at 2 PM EST.</div>
+        </div>
+      </div>
+
+      <!-- Ticket 2 -->
+      <div class="ticket-card" data-status="pending" onclick="toggleTicket(this)">
+        <div class="ticket-top">
+          <div>
+            <div class="ticket-id">#ZD-84018</div>
+            <div class="ticket-subject">21 CFR Part 11 Audit Trail — Missing Electronic Signatures in Report Export</div>
+            <div class="ticket-meta">
+              <span class="badge badge-pending">Pending</span>
+              <span class="ticket-date">Mar 6, 2026</span>
+            </div>
+          </div>
+          <div class="priority-dot dot-high"></div>
+        </div>
+        <div class="ticket-detail">
+          <div class="detail-row"><span class="detail-label">Assignee:</span> Marcus Webb — Compliance Eng.</div>
+          <div class="detail-row"><span class="detail-label">Product:</span> AuditTrail Pro</div>
+          <div class="detail-row"><span class="detail-label">Description:</span> Exported audit trail PDFs for FDA inspection prep are not including e-signature metadata fields. This is a potential compliance gap ahead of a site audit on March 20.</div>
+          <div class="detail-row"><span class="detail-label">Next Step:</span> Awaiting log files from customer IT team.</div>
+        </div>
+      </div>
+
+      <!-- Ticket 3 -->
+      <div class="ticket-card" data-status="open" onclick="toggleTicket(this)">
+        <div class="ticket-top">
+          <div>
+            <div class="ticket-id">#ZD-83756</div>
+            <div class="ticket-subject">Serialization Module — GS1 Barcode Generation Error on Line 4</div>
+            <div class="ticket-meta">
+              <span class="badge badge-open">Open</span>
+              <span class="ticket-date">Mar 3, 2026</span>
+            </div>
+          </div>
+          <div class="priority-dot dot-medium"></div>
+        </div>
+        <div class="ticket-detail">
+          <div class="detail-row"><span class="detail-label">Assignee:</span> Priya Nair — Implementation</div>
+          <div class="detail-row"><span class="detail-label">Product:</span> TrackSuite Serialization</div>
+          <div class="detail-row"><span class="detail-label">Description:</span> Line 4 in Building C is intermittently generating malformed GS1-128 barcodes. Error code TS-0044. Affects approximately 3% of units. Manual rework is being applied as interim fix.</div>
+          <div class="detail-row"><span class="detail-label">Next Step:</span> Remote diagnostic session booked for Mar 11.</div>
+        </div>
+      </div>
+
+      <!-- Ticket 4 -->
+      <div class="ticket-card" data-status="pending" onclick="toggleTicket(this)">
+        <div class="ticket-top">
+          <div>
+            <div class="ticket-id">#ZD-83401</div>
+            <div class="ticket-subject">User Access Provisioning — SSO Role Mapping Not Applying Correctly</div>
+            <div class="ticket-meta">
+              <span class="badge badge-pending">Pending</span>
+              <span class="ticket-date">Feb 28, 2026</span>
+            </div>
+          </div>
+          <div class="priority-dot dot-medium"></div>
+        </div>
+        <div class="ticket-detail">
+          <div class="detail-row"><span class="detail-label">Assignee:</span> Tom Ellison — Identity &amp; Access</div>
+          <div class="detail-row"><span class="detail-label">Product:</span> IAM Gateway</div>
+          <div class="detail-row"><span class="detail-label">Description:</span> New hires provisioned via Azure AD SSO are receiving default read-only permissions instead of the mapped production-operator role. Affects 12 employees onboarded this month.</div>
+          <div class="detail-row"><span class="detail-label">Next Step:</span> Config file review in progress.</div>
+        </div>
+      </div>
+
+      <!-- Ticket 5 -->
+      <div class="ticket-card" data-status="open" onclick="toggleTicket(this)">
+        <div class="ticket-top">
+          <div>
+            <div class="ticket-id">#ZD-83120</div>
+            <div class="ticket-subject">LIMS Dashboard — Environmental Monitoring Data Not Populating</div>
+            <div class="ticket-meta">
+              <span class="badge badge-open">Open</span>
+              <span class="ticket-date">Feb 24, 2026</span>
+            </div>
+          </div>
+          <div class="priority-dot dot-medium"></div>
+        </div>
+        <div class="ticket-detail">
+          <div class="detail-row"><span class="detail-label">Assignee:</span> Ana Sousa — Tier 1 Support</div>
+          <div class="detail-row"><span class="detail-label">Product:</span> LIMS Cloud v7</div>
+          <div class="detail-row"><span class="detail-label">Description:</span> Environmental monitoring sensor readings from cleanroom areas A and B stopped populating in the LIMS dashboard as of Feb 23. API connection appears active but data pipeline is stalled.</div>
+          <div class="detail-row"><span class="detail-label">Next Step:</span> API log analysis underway.</div>
+        </div>
+      </div>
+
+      <!-- Ticket 6 -->
+      <div class="ticket-card" data-status="solved" onclick="toggleTicket(this)">
+        <div class="ticket-top">
+          <div>
+            <div class="ticket-id">#ZD-82904</div>
+            <div class="ticket-subject">Training Module — SOP Acknowledgement Completion Not Recorded</div>
+            <div class="ticket-meta">
+              <span class="badge badge-solved">Solved</span>
+              <span class="ticket-date">Feb 18, 2026</span>
+            </div>
+          </div>
+          <div class="priority-dot dot-low"></div>
+        </div>
+        <div class="ticket-detail">
+          <div class="detail-row"><span class="detail-label">Assignee:</span> Jamie Flores — Support</div>
+          <div class="detail-row"><span class="detail-label">Product:</span> TrainingTrack LMS</div>
+          <div class="detail-row"><span class="detail-label">Description:</span> SOP completion acknowledgements for 34 staff members were not being recorded in the LMS after a database migration. Resolved by re-running the completion sync script and validating records against backup.</div>
+          <div class="detail-row"><span class="detail-label">Resolution:</span> Patch applied Feb 18. All records verified.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── PANEL: Submit ── -->
+  <div class="panel" id="panel-submit">
+
+    <div id="success-banner" class="success-banner">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+      Case submitted successfully! Your ticket ID has been sent to your inbox.
+    </div>
+
+    <div class="form-grid" id="submit-form">
+      <div>
+        <label class="field-label">Your Name</label>
+        <input class="field-input" type="text" placeholder="Jane Smith" />
+      </div>
+      <div>
+        <label class="field-label">Email</label>
+        <input class="field-input" type="email" placeholder="jane.smith@medtech.com" />
+      </div>
+      <div>
+        <label class="field-label">Department</label>
+        <select class="field-select">
+          <option value="">Select department…</option>
+          <option>Quality Assurance</option>
+          <option>Manufacturing Operations</option>
+          <option>Regulatory Affairs</option>
+          <option>IT / Systems</option>
+          <option>Supply Chain</option>
+          <option>Laboratory</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label">Product / Module</label>
+        <select class="field-select">
+          <option value="">Select product…</option>
+          <option>QMS Connect</option>
+          <option>TrackSuite Serialization</option>
+          <option>LIMS Cloud</option>
+          <option>AuditTrail Pro</option>
+          <option>TrainingTrack LMS</option>
+          <option>IAM Gateway</option>
+          <option>Other / Unknown</option>
+        </select>
+      </div>
+      <div class="form-col-full">
+        <label class="field-label">Subject</label>
+        <input class="field-input" type="text" placeholder="Brief description of the issue…" />
+      </div>
+      <div>
+        <label class="field-label">Priority</label>
+        <select class="field-select">
+          <option>Low</option>
+          <option selected>Medium</option>
+          <option>High</option>
+          <option>Urgent — Production Impact</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label">Category</label>
+        <select class="field-select">
+          <option>Bug / Error</option>
+          <option>Configuration Help</option>
+          <option>Compliance / Regulatory</option>
+          <option>Integration Issue</option>
+          <option>Feature Request</option>
+          <option>User Access</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-col-full">
+        <label class="field-label">Description</label>
+        <textarea class="field-textarea" placeholder="Describe the issue in detail. Include steps to reproduce, affected systems, and any error codes…"></textarea>
+      </div>
+      <div class="form-col-full submit-row">
+        <span class="submit-note">Avg. first response: <strong>2 hrs</strong> · Urgent cases: <strong>&lt; 30 min</strong></span>
+        <button class="btn-submit" onclick="submitCase()">Submit Case →</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── PANEL: Quick Links ── -->
+  <div class="panel" id="panel-kb" style="gap:10px;">
+    <div style="font-size:13px;color:var(--slate);margin-bottom:4px;">Frequently used resources for your team.</div>
+
+    <a href="https://www.zendesk.com/login/" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;gap:14px;border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;text-decoration:none;transition:all 0.15s;color:inherit;" onmouseover="this.style.borderColor='#004B8D'" onmouseout="this.style.borderColor='#d0dde8'">
+      <div style="width:36px;height:36px;background:var(--navy-light);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#004B8D" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:600;color:var(--black);">21 CFR Part 11 Compliance Guide</div>
+        <div style="font-size:11.5px;color:var(--slate);margin-top:2px;">Electronic records &amp; signatures requirements for FDA-regulated environments</div>
+      </div>
+    </a>
+
+    <a href="https://www.zendesk.com/login/" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;gap:14px;border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;text-decoration:none;transition:all 0.15s;color:inherit;" onmouseover="this.style.borderColor='#004B8D'" onmouseout="this.style.borderColor='#d0dde8'">
+      <div style="width:36px;height:36px;background:var(--navy-light);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#004B8D" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:600;color:var(--black);">Incident Response SLA Matrix</div>
+        <div style="font-size:11.5px;color:var(--slate);margin-top:2px;">Priority levels, response targets &amp; escalation paths</div>
+      </div>
+    </a>
+
+    <a href="https://www.zendesk.com/login/" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;gap:14px;border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;text-decoration:none;transition:all 0.15s;color:inherit;" onmouseover="this.style.borderColor='#004B8D'" onmouseout="this.style.borderColor='#d0dde8'">
+      <div style="width:36px;height:36px;background:var(--navy-light);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#004B8D" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:600;color:var(--black);">System Status &amp; Maintenance Window</div>
+        <div style="font-size:11.5px;color:var(--slate);margin-top:2px;">Live platform health dashboard &amp; scheduled downtime calendar</div>
+      </div>
+    </a>
+
+    <a href="https://www.zendesk.com/login/" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;gap:14px;border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;text-decoration:none;transition:all 0.15s;color:inherit;" onmouseover="this.style.borderColor='#004B8D'" onmouseout="this.style.borderColor='#d0dde8'">
+      <div style="width:36px;height:36px;background:var(--navy-light);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#004B8D" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:600;color:var(--black);">Request Training or Onboarding</div>
+        <div style="font-size:11.5px;color:var(--slate);margin-top:2px;">Book a session with your Customer Success Manager</div>
+      </div>
+    </a>
+  </div>
+
+  <!-- Footer -->
+  <div class="widget-footer">
+    <span class="footer-text">Powered by <strong style="color:var(--navy);">Zendesk</strong> · MedTech Corp Instance</span>
+    <span class="footer-link" onclick="switchTab('submit', document.querySelectorAll('.tab')[1])">+ New Case</span>
+  </div>
+
+</div>
+
+<script>
+  function switchTab(id, btn) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + id).classList.add('active');
+  }
+
+  function toggleTicket(card) {
+    const wasExpanded = card.classList.contains('expanded');
+    document.querySelectorAll('.ticket-card.expanded').forEach(c => c.classList.remove('expanded'));
+    if (!wasExpanded) card.classList.add('expanded');
+  }
+
+  function filterTickets(status, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.ticket-card').forEach(card => {
+      const show = status === 'all' || card.dataset.status === status;
+      card.style.display = show ? 'block' : 'none';
+    });
+  }
+
+  function submitCase() {
+    document.getElementById('submit-form').style.opacity = '0.4';
+    document.getElementById('submit-form').style.pointerEvents = 'none';
+    setTimeout(() => {
+      document.getElementById('success-banner').classList.add('show');
+      document.getElementById('submit-form').style.display = 'none';
+    }, 600);
+  }
+</script>
+</body>
+</html>
